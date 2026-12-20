@@ -6,14 +6,14 @@ import { CachedImage, CacheManager } from '@georstat/react-native-image-cache';
 import { useFocusEffect } from '@react-navigation/native';
 import { Center, Image } from 'native-base';
 import ErrorWithRetry from '@/components/ErrorWithRetry';
-import FastImage, { ResizeMode } from '@d11/react-native-fast-image';
+import FastImage from 'react-native-fast-image';
 import Canvas, { Image as CanvasImage } from 'react-native-canvas';
 import { FileSystem } from 'react-native-file-access';
 
 const groundPoundGif = require('@/assets/ground_pound.gif');
 const windowScale = Dimensions.get('window').scale;
 const maxPixelSize = 4096 * 4096;
-const resizeModeDict: Record<LayoutMode, ResizeMode> = {
+const resizeModeDict: Record<LayoutMode, 'cover' | 'contain'> = {
   [LayoutMode.Horizontal]: 'contain',
   [LayoutMode.Vertical]: 'cover',
   [LayoutMode.Multiple]: 'contain',
@@ -248,7 +248,7 @@ const ScrambleImage = ({
       height: imageState.multipleFitHeight || '100%',
     };
   }, [layoutMode, imageState, orientation, defaultPortraitHeight, defaultLandscapeHeight]);
-  const canvasRef = useRef<any>(null);
+  const canvasRef = useRef<Canvas>(null);
   const uriRef = useRef(uri);
 
   const updateData = useCallback(
@@ -273,7 +273,7 @@ const ScrambleImage = ({
         const image = new CanvasImage(canvasRef.current);
 
         image.addEventListener('error', handleError);
-        image.addEventListener('load', (event: { target: { width: number; height: number } }) => {
+        image.addEventListener('load', (event) => {
           // don't use Image.getSize from react-native
           // Image.getSize return wrong width and height when image have a huge width or height
           // https://github.com/facebook/react-native/issues/31130
@@ -301,7 +301,7 @@ const ScrambleImage = ({
 
           canvasRef.current
             .toDataURL()
-            .then((res: string) => {
+            .then((res) => {
               const { dWidth, dHeight } = aspectFit(
                 { width, height },
                 {
@@ -402,7 +402,7 @@ const ScrambleImage = ({
   return (
     <FastImage
       style={style}
-      resizeMode={resizeModeDict[layoutMode]}
+      objectFit={resizeModeDict[layoutMode]}
       source={{ uri: imageState.dataUrl }}
     />
   );
@@ -520,7 +520,7 @@ const Base64Image = ({
         },
         handleError
       );
-    } catch {
+    } catch (error) {
       handleError();
       return;
     }

@@ -1,5 +1,4 @@
 import Base, { Plugin, Options } from './base';
-import { createRequestHeaders } from '@/utils/fetch';
 import { MangaStatus, ErrorMessage } from '@/utils';
 import base64 from 'base-64';
 import * as cheerio from 'cheerio';
@@ -134,26 +133,26 @@ class ManHuaDB extends Base {
 
     return {
       url: `https://www.manhuadb.com/manhua/list${query}-page-${page}.html`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareSearchFetch: Base['prepareSearchFetch'] = (keyword, page) => {
     return {
       url: `https://www.manhuadb.com/search?q=${keyword}&p=${page}`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareMangaInfoFetch: Base['prepareMangaInfoFetch'] = (mangaId) => {
     return {
       url: `https://www.manhuadb.com/manhua/${mangaId}`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareChapterListFetch: Base['prepareChapterListFetch'] = () => {};
   prepareChapterFetch: Base['prepareChapterFetch'] = (mangaId, chapterId) => {
     return {
       url: `https://www.manhuadb.com/manhua/${mangaId}/${chapterId}.html`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
 
@@ -170,13 +169,13 @@ class ManHuaDB extends Base {
 
         const title = a.text();
         const href = `https://www.manhuadb.com${a.attr('href')}/`;
-        const author = ($$('div.comic-creators a').toArray() as LegacyCheerioElement[]).map(
+        const author = ($$('div.comic-creators a').toArray() as cheerio.TagElement[]).map(
           (e) => e.attribs.title
         );
         const cover = img.attr('data-original') || img.attr('src') || '';
         const [, mangaId] = href.match(PATTERN_MANGA_ID) || [];
         const statusLabel = $$('div.comic-categories a span').first().text();
-        const tag = ($$('div.comic-categories a span').toArray() as LegacyCheerioElement[])
+        const tag = ($$('div.comic-categories a span').toArray() as cheerio.TagElement[])
           .filter((_item, index) => index !== 0)
           .map((span) => span.children[0].data || '');
 
@@ -218,7 +217,7 @@ class ManHuaDB extends Base {
 
         const title = a.attr('title') || '';
         const href = `https://www.manhuadb.com${a.attr('href')}/`;
-        const author = ($$('div.comic-author a').toArray() as LegacyCheerioElement[]).map(
+        const author = ($$('div.comic-author a').toArray() as cheerio.TagElement[]).map(
           (item) => item.attribs.title
         );
         const cover = img.attr('data-original') || img.attr('src') || '';
@@ -259,7 +258,7 @@ class ManHuaDB extends Base {
     const chapters: ChapterItem[] = [];
 
     const scriptContent: string =
-      ($('script:not([src])[type=application/ld+json]').get(1) as LegacyCheerioElement).children[0]
+      ($('script:not([src])[type=application/ld+json]').get(1) as cheerio.TagElement).children[0]
         .data || '';
     const {
       name = '',
@@ -283,7 +282,7 @@ class ManHuaDB extends Base {
       .forEach((div) => {
         const $$ = cheerio.load(div);
 
-        ($$('ol.links-of-books li a').toArray() as LegacyCheerioElement[]).reverse().forEach((a) => {
+        ($$('ol.links-of-books li a').toArray() as cheerio.TagElement[]).reverse().forEach((a) => {
           const { href: pathname, title } = a.attribs;
           const href = 'https://www.manhuadb.com' + pathname;
           const [, chapterId] = href.match(PATTERN_CHAPTER_ID) || [];
@@ -333,7 +332,7 @@ class ManHuaDB extends Base {
     const host = data.attr('data-host') || '';
     const path = data.attr('data-img_pre') || '';
     const script =
-      ($('script:not([src]):not([type])').get(2) as LegacyCheerioElement).children[0].data || '';
+      ($('script:not([src]):not([type])').get(2) as cheerio.TagElement).children[0].data || '';
     const [, scriptContent] = script.match(PATTERN_SCRIPT) || [];
     const images: { img: string; p: number }[] = JSON.parse(base64.decode(scriptContent));
 

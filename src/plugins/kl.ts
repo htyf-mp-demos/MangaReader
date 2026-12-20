@@ -1,5 +1,4 @@
 import Base, { Plugin, Options } from './base';
-import { createRequestHeaders } from '@/utils/fetch';
 import { MangaStatus, ErrorMessage } from '@/utils';
 import * as cheerio from 'cheerio';
 
@@ -132,7 +131,7 @@ class KL extends Base {
         sort: sortType,
         sort_type: sortOrder,
       },
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareSearchFetch: Base['prepareSearchFetch'] = (
@@ -171,32 +170,32 @@ class KL extends Base {
         sort: sortType,
         sort_type: sortOrder,
       },
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareMangaInfoFetch: Base['prepareMangaInfoFetch'] = (mangaId) => {
     return {
       url: `https://klmanga.net/hwms-${mangaId}.html`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareChapterListFetch: Base['prepareChapterListFetch'] = (mangaId) => {
     return {
       url: `https://klmanga.net/app/manga/controllers/cont.listChapters.php?manga=${mangaId}`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareChapterFetch: Base['prepareChapterFetch'] = (mangaId, chapterId, _page, extra) => {
     if (typeof extra.cid === 'string') {
       return {
         url: `https://klmanga.net/app/manga/controllers/cont.listImg.php?cid=${extra.cid}`,
-        headers: createRequestHeaders(this.defaultHeaders),
+        headers: new Headers(this.defaultHeaders),
       };
     }
 
     return {
       url: `https://klmanga.net/bsaq-${mangaId}-chapter-${chapterId}.html`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
 
@@ -302,7 +301,7 @@ class KL extends Base {
     const tag = li
       .filter((item) => cheerio.load(item)('b').text().includes('Genre'))
       .map((item) =>
-        (cheerio.load(item)('a').toArray() as LegacyCheerioElement[]).map(
+        (cheerio.load(item)('a').toArray() as cheerio.TagElement[]).map(
           (a) => a.children[0].data || ''
         )
       );
@@ -363,7 +362,7 @@ class KL extends Base {
     if ($('meta').toArray()?.length > 0) {
       const cid = $('input#chapter').val();
       const [, , name = '', title = ''] = (
-        $('div.chapter-content-top li span[itemprop=name]').toArray() as LegacyCheerioElement[]
+        $('div.chapter-content-top li span[itemprop=name]').toArray() as cheerio.TagElement[]
       ).map((span) => span.children[0].data);
 
       return {
@@ -381,7 +380,7 @@ class KL extends Base {
       };
     }
 
-    const images = ($('p img').toArray() as LegacyCheerioElement[])
+    const images = ($('p img').toArray() as cheerio.TagElement[])
       .filter((img) => PATTERN_IMAGE_ALT.test(img.attribs.alt))
       .map((img) => img.attribs.src);
 

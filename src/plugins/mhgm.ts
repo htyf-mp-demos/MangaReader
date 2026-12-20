@@ -1,5 +1,4 @@
 import Base, { Plugin, Options } from './base';
-import { createRequestHeaders } from '@/utils/fetch';
 import { MangaStatus, ErrorMessage } from '@/utils';
 import queryString from 'query-string';
 import LZString from 'lz-string';
@@ -142,7 +141,7 @@ class ManHuaGuiMobile extends Base {
         ajax: 1,
         order: sort === Options.Default ? '' : sort,
       },
-      headers: createRequestHeaders({ ...this.defaultHeaders, host: 'm.manhuagui.com' }),
+      headers: new Headers({ ...this.defaultHeaders, host: 'm.manhuagui.com' }),
     };
   };
   prepareSearchFetch: Base['prepareSearchFetch'] = (keyword, page, { sort }) => {
@@ -156,20 +155,20 @@ class ManHuaGuiMobile extends Base {
       url: `https://m.manhuagui.com/s/${keyword}_o${sort === Options.Default ? '0' : sort}.html/`,
       method: 'POST',
       body: page > 1 ? body : undefined,
-      headers: createRequestHeaders({ ...this.defaultHeaders, host: 'm.manhuagui.com' }),
+      headers: new Headers({ ...this.defaultHeaders, host: 'm.manhuagui.com' }),
     };
   };
   prepareMangaInfoFetch: Base['prepareMangaInfoFetch'] = (mangaId) => {
     return {
       url: `https://m.manhuagui.com/comic/${mangaId}/`,
-      headers: createRequestHeaders({ ...this.defaultHeaders, host: 'm.manhuagui.com' }),
+      headers: new Headers({ ...this.defaultHeaders, host: 'm.manhuagui.com' }),
     };
   };
   prepareChapterListFetch: Base['prepareChapterListFetch'] = () => {};
   prepareChapterFetch: Base['prepareChapterFetch'] = (mangaId, chapterId) => {
     return {
       url: `https://m.manhuagui.com/comic/${mangaId}/${chapterId}.html`,
-      headers: createRequestHeaders({ ...this.defaultHeaders, host: 'm.manhuagui.com' }),
+      headers: new Headers({ ...this.defaultHeaders, host: 'm.manhuagui.com' }),
     };
   };
 
@@ -177,7 +176,7 @@ class ManHuaGuiMobile extends Base {
     const $ = cheerio.load(text || '');
     const list: IncreaseManga[] = [];
 
-    ($('li > a').toArray() as LegacyCheerioElement[]).forEach((a) => {
+    ($('li > a').toArray() as cheerio.TagElement[]).forEach((a) => {
       const $$ = cheerio.load(a);
       const href = 'https://m.manhuagui.com' + a.attribs.href;
       const title = $$('h3').first().text();
@@ -227,7 +226,7 @@ class ManHuaGuiMobile extends Base {
     const $ = cheerio.load(text || '');
     const list: IncreaseManga[] = [];
 
-    ($('ul#detail > li > a').toArray() as LegacyCheerioElement[]).forEach((a) => {
+    ($('ul#detail > li > a').toArray() as cheerio.TagElement[]).forEach((a) => {
       const $$ = cheerio.load(a);
       const href = 'https://m.manhuagui.com' + a.attribs.href;
       const title = $$('h3').first().text();
@@ -292,7 +291,7 @@ class ManHuaGuiMobile extends Base {
     const chapters: ChapterItem[] = [];
 
     const scriptContent =
-      ($('script:not([src]):not([type])').toArray() as LegacyCheerioElement[]).filter((script) =>
+      ($('script:not([src]):not([type])').toArray() as cheerio.TagElement[]).filter((script) =>
         PATTERN_MANGA_INFO.test(script.children[0].data || '')
       )[0].children[0].data || '';
     const [, mangaId] = scriptContent.match(PATTERN_MANGA_INFO) || [];
@@ -314,7 +313,7 @@ class ManHuaGuiMobile extends Base {
       if (decodeHtml) {
         const $$ = cheerio.load(decodeHtml);
 
-        ($$('ul > li > a').toArray() as LegacyCheerioElement[]).forEach((a) => {
+        ($$('ul > li > a').toArray() as cheerio.TagElement[]).forEach((a) => {
           const $$$ = cheerio.load(a);
           const title = $$$('b').first().text();
           const href = 'https://m.manhuagui.com' + a.attribs.href;
@@ -330,7 +329,7 @@ class ManHuaGuiMobile extends Base {
         });
       }
     } else {
-      ($('#chapterList > ul > li > a').toArray() as LegacyCheerioElement[]).forEach((a) => {
+      ($('#chapterList > ul > li > a').toArray() as cheerio.TagElement[]).forEach((a) => {
         const $$ = cheerio.load(a);
         const title = $$('b').first().text();
         const href = 'https://m.manhuagui.com' + a.attribs.href;
@@ -373,7 +372,7 @@ class ManHuaGuiMobile extends Base {
 
   handleChapter: Base['handleChapter'] = (text: string | null) => {
     const $ = cheerio.load(text || '');
-    const scriptAfterFilter = ($('script:not([src])').toArray() as LegacyCheerioElement[]).filter(
+    const scriptAfterFilter = ($('script:not([src])').toArray() as cheerio.TagElement[]).filter(
       (item) => PATTERN_SCRIPT.test(item.children[0].data || '')
     );
 

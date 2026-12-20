@@ -1,5 +1,6 @@
 // 导入Node.js和第三方依赖
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import fse from 'fs-extra';
 import webpack from 'webpack';
@@ -13,6 +14,13 @@ import { HtyfModulesPlugin } from '@htyf-mp/cli/src/HtyfImportsPlugin.mjs';
 // 获取当前文件和目录路径
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const require = createRequire(import.meta.url);
+// Cheerio 的 Node 入口依赖 undici 和 Node 内置模块，小程序使用浏览器入口。
+const cheerioPackagePath = require.resolve('cheerio/package.json');
+const cheerioBrowserEntry = path.resolve(
+  path.dirname(cheerioPackagePath),
+  require(cheerioPackagePath).browser,
+);
 
 // 微前端暴露配置，通常为JSON字符串
 const appExposesOptions = process.env.APP_EXPOSES_OPTIONS;
@@ -20,7 +28,7 @@ const appExposesOptions = process.env.APP_EXPOSES_OPTIONS;
 // 读取package.json，获取应用基本信息
 const pkg = fse.readJsonSync(path.join(__dirname, './package.json'));
 // 读取依赖共享配置
-const dependencies = fse.readJsonSync(path.join(__dirname, 'node_modules/@htyf-mp/cli/src/shared-output.json'));
+const dependencies = fse.readJsonSync(require.resolve('@htyf-mp/cli/src/shared-output.json'));
 
 // 记录构建时间戳
 const time = Date.now();
@@ -31,9 +39,7 @@ const appid = process.env.APP_ID;
 // 构建Module Federation共享依赖对象
 const sharedObj = {};
 for (const key in dependencies) {
-  const version = Object.hasOwn(pkg.dependencies, key)
-    ? fse.readJsonSync(path.join(__dirname, 'node_modules', key, 'package.json')).version
-    : dependencies[key];
+  const version = dependencies[key];
   sharedObj[key] = {
     /** 是否运行为单例 */
     singleton: true,
@@ -55,8 +61,7 @@ export default (env = {}) => {
   const { entry = './index.js', platform = 'ios' } = env;
   const context = env.context || __dirname;
   // 获取Repack的resolve配置
-  // 平台必须传入，否则 Re.Pack 会生成 `.[platform].tsx` 扩展并漏掉 .ios/.android 文件。
-  const _options = Repack.getResolveOptions(platform);
+  const _options = Repack.getResolveOptions(platform, { enablePackageExports: true });
 
   // 解析微前端相关配置
   let mpOptions = {};
@@ -80,6 +85,10 @@ export default (env = {}) => {
     entry,
     resolve: {
       ..._options,
+      alias: {
+        ..._options.alias,
+        'cheerio$': cheerioBrowserEntry,
+      },
     },
     output: {
       // 默认输出路径，host模式下会被覆盖

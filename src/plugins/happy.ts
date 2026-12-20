@@ -1,5 +1,4 @@
 import Base, { Plugin, Options } from './base';
-import { createRequestHeaders } from '@/utils/fetch';
 import { MangaStatus, ErrorMessage } from '@/utils';
 import { Platform } from 'react-native';
 import * as cheerio from 'cheerio';
@@ -300,7 +299,7 @@ class HappyManga extends Base {
         series_status: status === Options.Default ? '-1' : status,
         order: 'last_date',
       },
-      headers: createRequestHeaders({ ...this.defaultHeaders, Referer: 'https://m.happymh.com/latest' }),
+      headers: new Headers({ ...this.defaultHeaders, Referer: 'https://m.happymh.com/latest' }),
     };
   };
   prepareSearchFetch: Base['prepareSearchFetch'] = (keyword) => {
@@ -311,7 +310,7 @@ class HappyManga extends Base {
         searchkey: keyword,
         v: this.v,
       },
-      headers: createRequestHeaders({
+      headers: new Headers({
         ...this.defaultHeaders,
         Origin: 'https://m.happymh.com',
         Referer: 'https://m.happymh.com/sssearch',
@@ -321,7 +320,7 @@ class HappyManga extends Base {
   prepareMangaInfoFetch: Base['prepareMangaInfoFetch'] = (mangaId) => {
     return {
       url: `https://m.happymh.com/manga/${mangaId}`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareChapterListFetch: Base['prepareChapterListFetch'] = () => {};
@@ -333,7 +332,7 @@ class HappyManga extends Base {
         cid: chapterId,
         v: this.readv,
       },
-      headers: createRequestHeaders({
+      headers: new Headers({
         ...this.defaultHeaders,
         Referer: `https://m.happymh.com/mangaread/${mangaId}/${chapterId}`,
         /** 不是 XML 请求会返回 403 */
@@ -402,16 +401,16 @@ class HappyManga extends Base {
     this.checkCloudFlare($);
 
     const chapterScriptContent =
-      ($('mip-data:not([id]) script:not([src])').first()[0] as LegacyCheerioElement).children[0]
+      ($('mip-data:not([id]) script:not([src])').first()[0] as cheerio.TagElement).children[0]
         .data || '';
     const data: ChapterDetailData = JSON.parse(chapterScriptContent);
     const mangaId = data.serie_code;
     const statusLabel = $('div.chapter-info div.ongoing-status').first().text().trim();
     const updateTimeLabel = $('div.update-time p.time').first().text().trim();
-    const author = ($('p.mg-sub-title a').toArray() as LegacyCheerioElement[]).map(
+    const author = ($('p.mg-sub-title a').toArray() as cheerio.TagElement[]).map(
       (a) => a.children[0].data || ''
     );
-    const tag = ($('p.mg-cate a').toArray() as LegacyCheerioElement[]).map(
+    const tag = ($('p.mg-cate a').toArray() as cheerio.TagElement[]).map(
       (a) => a.children[0].data || ''
     );
 

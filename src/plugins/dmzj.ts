@@ -1,5 +1,4 @@
 import Base, { Plugin, Options } from './base';
-import { createRequestHeaders } from '@/utils/fetch';
 import { MangaStatus, ErrorMessage } from '@/utils';
 import dayjs from 'dayjs';
 import * as cheerio from 'cheerio';
@@ -157,7 +156,7 @@ class DongManZhiJia extends Base {
         this.uid = uid;
         return '获取uid成功: ' + uid;
       }
-    } catch {}
+    } catch (e) {}
   };
 
   prepareDiscoveryFetch: Base['prepareDiscoveryFetch'] = (page, { type, region, status, sort }) => {
@@ -176,19 +175,19 @@ class DongManZhiJia extends Base {
 
     return {
       url: `https://m.idmzj.com/classify/${type}-0-${status}-${region}-${sort}-${page - 1}.json`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareSearchFetch: Base['prepareSearchFetch'] = (keyword, _page) => {
     return {
       url: `https://m.idmzj.com/search/${keyword}.html`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareMangaInfoFetch: Base['prepareMangaInfoFetch'] = (mangaId) => {
     return {
       url: `https://m.idmzj.com/info/${mangaId}.html`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareChapterListFetch: Base['prepareChapterListFetch'] = () => {};
@@ -204,7 +203,7 @@ class DongManZhiJia extends Base {
         comic_id: mangaId,
         chapter_id: chapterId,
       },
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
 
@@ -238,7 +237,7 @@ class DongManZhiJia extends Base {
     const $ = cheerio.load(text || '');
 
     const scriptContent =
-      ($('script:not([src]):not([type])').toArray() as LegacyCheerioElement[]).filter((item) =>
+      ($('script:not([src]):not([type])').toArray() as cheerio.TagElement[]).filter((item) =>
         PATTERN_SEARCH_SCRIPT.test(item.children[0].data || '')
       )[0].children[0].data || '';
     const [, stringifyData] = scriptContent.match(PATTERN_SEARCH_SCRIPT) || [];
@@ -292,7 +291,7 @@ class DongManZhiJia extends Base {
     };
 
     const chapterScriptContent =
-      ($('script:not([src])').toArray() as LegacyCheerioElement[]).filter((item) => {
+      ($('script:not([src])').toArray() as cheerio.TagElement[]).filter((item) => {
         if (item.children?.length <= 0) {
           return false;
         }
@@ -324,7 +323,7 @@ class DongManZhiJia extends Base {
     }));
 
     const infoScriptContent =
-      ($('script:not([src])').toArray() as LegacyCheerioElement[]).filter((item) => {
+      ($('script:not([src])').toArray() as cheerio.TagElement[]).filter((item) => {
         if (item.children?.length <= 0) {
           return false;
         }
@@ -333,26 +332,23 @@ class DongManZhiJia extends Base {
       })[0].children[0].data || '';
     const [, mangaId] = infoScriptContent.match(PATTERN_MANGAID_SCRIPT) || [];
 
-    const img = $('div.Introduct_Sub div#Cover img').get(0) as LegacyCheerioElement | undefined;
-    if (!img) {
-      return { error: new Error(ErrorMessage.WrongResponse + '缺少漫画封面信息') };
-    }
+    const img: cheerio.TagElement = $('div.Introduct_Sub div#Cover img').get(0);
     const title = img.attribs.title;
     const cover = img.attribs.src;
     const [text1, text2, , text4] = $(
       'div.Introduct_Sub div.sub_r p.txtItme'
-    ).toArray() as LegacyCheerioElement[];
+    ).toArray() as cheerio.TagElement[];
     const author = text1.children
       .filter((item) => item.type === 'tag' && item.name === 'a')
-      .map((item) => (item as LegacyCheerioElement).children[0].data || '');
+      .map((item) => (item as cheerio.TagElement).children[0].data || '');
     const tag = text2.children
       .filter((item) => item.type === 'tag' && item.name === 'a')
-      .map((item) => (item as LegacyCheerioElement).children[0].data || '');
+      .map((item) => (item as cheerio.TagElement).children[0].data || '');
     const fullTime =
       (
         text4.children.filter(
           (item) => item.type === 'tag' && item.name === 'span' && item.children?.length > 0
-        )[0] as LegacyCheerioElement
+        )[0] as cheerio.TagElement
       ).children[0].data || '';
     const [updateTime = ''] = fullTime.match(PATTERN_FULL_TIME) || [];
 

@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Box, Text, Input, InputGroup } from 'native-base';
+import { Text, Modal, Input, InputGroup } from 'native-base';
 import { initialState } from '@/redux/slice';
 import VectorIcon from '@/components/VectorIcon';
-import InTreeDialog from '@/components/InTreeDialog';
 
 interface PathModalProps {
   isOpen?: boolean;
@@ -21,8 +20,8 @@ const PathModal = ({ isOpen = true, defaultValue = '', onClose }: PathModalProps
   };
 
   return (
-    <InTreeDialog visible={isOpen} onRequestClose={handleClose} fullWidth>
-      <Box w="full" p={3}>
+    <Modal useRNModal isOpen={isOpen} onClose={handleClose} size="full">
+      <Modal.Content w="full" p={3}>
         <Text fontSize="sm" color="gray.500" pb={2}>
           漫画导出目录：
         </Text>
@@ -37,8 +36,8 @@ const PathModal = ({ isOpen = true, defaultValue = '', onClose }: PathModalProps
             onPress={handleReset}
           />
         </InputGroup>
-      </Box>
-    </InTreeDialog>
+      </Modal.Content>
+    </Modal>
   );
 };
 

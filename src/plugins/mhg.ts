@@ -1,5 +1,4 @@
 import Base, { Plugin, Options } from './base';
-import { createRequestHeaders } from '@/utils/fetch';
 import { MangaStatus, ErrorMessage } from '@/utils';
 import queryString from 'query-string';
 import LZString from 'lz-string';
@@ -112,27 +111,27 @@ class ManHuaGui extends Base {
       url: `https://www.mhgui.com/list${query ? '/' + query : ''}/${
         sort === Options.Default ? 'index' : sort
       }_p${page}.html`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareSearchFetch: Base['prepareSearchFetch'] = (keyword, page) => {
     return {
       url: `https://www.mhgui.com/s/${keyword}_p${page}.html`,
       method: 'POST',
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareMangaInfoFetch: Base['prepareMangaInfoFetch'] = (mangaId) => {
     return {
       url: `https://www.mhgui.com/comic/${mangaId}/`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareChapterListFetch: Base['prepareChapterListFetch'] = () => {};
   prepareChapterFetch: Base['prepareChapterFetch'] = (mangaId, chapterId) => {
     return {
       url: `https://www.mhgui.com/comic/${mangaId}/${chapterId}.html`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
 
@@ -204,12 +203,12 @@ class ManHuaGui extends Base {
         const [, mangaId] = href.match(PATTERN_MANGA_ID) || [];
 
         const author = (
-          $$('div.book-detail dd:nth-child(4) a').toArray() as LegacyCheerioElement[]
+          $$('div.book-detail dd:nth-child(4) a').toArray() as cheerio.TagElement[]
         ).map((item) => item.attribs.title);
         const tag = (
           $$(
             'div.book-detail dd:nth-child(3) span:nth-child(3) a'
-          ).toArray() as LegacyCheerioElement[]
+          ).toArray() as cheerio.TagElement[]
         ).map((item) => item.attribs.title);
 
         let status = MangaStatus.Unknown;
@@ -262,7 +261,7 @@ class ManHuaGui extends Base {
     const chapters: ChapterItem[] = [];
 
     const scriptContent =
-      ($('script:not([src])').get($('script:not([src])')?.length - 2) as LegacyCheerioElement)
+      ($('script:not([src])').get($('script:not([src])')?.length - 2) as cheerio.TagElement)
         .children[0].data || '';
     const [, mangaId, title] = scriptContent.match(PATTERN_MANGA_INFO) || [];
     const latest = $('div.chapter-bar a.blue').first().text();
@@ -271,12 +270,12 @@ class ManHuaGui extends Base {
     const author = (
       $(
         'div.book-detail ul.detail-list li:nth-child(2) span:nth-child(2) a'
-      ).toArray() as LegacyCheerioElement[]
+      ).toArray() as cheerio.TagElement[]
     ).map((a) => a.attribs.title);
     const tag = (
       $(
         'div.book-detail ul.detail-list li:nth-child(2) span:nth-child(1) a'
-      ).toArray() as LegacyCheerioElement[]
+      ).toArray() as cheerio.TagElement[]
     ).map((a) => a.attribs.title);
     const cover = 'https:' + $('p.hcover img').first().attr('src');
 
@@ -300,9 +299,9 @@ class ManHuaGui extends Base {
               .forEach((ul) => {
                 const $$$$ = cheerio.load(ul);
 
-                ($$$$('li a').toArray() as LegacyCheerioElement[]).forEach((a) => {
+                ($$$$('li a').toArray() as cheerio.TagElement[]).forEach((a) => {
                   const href = 'https://www.mhgui.com' + a.attribs.href;
-                  const chapterTitle = (a.children[0] as LegacyCheerioElement).children[0].data || '';
+                  const chapterTitle = (a.children[0] as cheerio.TagElement).children[0].data || '';
                   const [, chapterId] = href.match(PATTERN_CHAPTER_ID) || [];
 
                   chapters.push({
@@ -328,9 +327,9 @@ class ManHuaGui extends Base {
             .forEach((ul) => {
               const $$$ = cheerio.load(ul);
 
-              ($$$('li a').toArray() as LegacyCheerioElement[]).forEach((a) => {
+              ($$$('li a').toArray() as cheerio.TagElement[]).forEach((a) => {
                 const href = 'https://www.mhgui.com' + a.attribs.href;
-                const chapterTitle = (a.children[0] as LegacyCheerioElement).children[0].data || '';
+                const chapterTitle = (a.children[0] as cheerio.TagElement).children[0].data || '';
                 const [, chapterId] = href.match(PATTERN_CHAPTER_ID) || [];
 
                 chapters.push({
@@ -372,7 +371,7 @@ class ManHuaGui extends Base {
 
   handleChapter: Base['handleChapter'] = (text: string | null) => {
     const $ = cheerio.load(text || '');
-    const scriptAfterFilter = ($('script:not([src])').toArray() as LegacyCheerioElement[]).filter(
+    const scriptAfterFilter = ($('script:not([src])').toArray() as cheerio.TagElement[]).filter(
       (script) => PATTERN_SCRIPT.test(script.children[0].data || '')
     );
 

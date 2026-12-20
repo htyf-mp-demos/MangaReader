@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { Box, Text, Input, InputGroup, InputRightAddon } from 'native-base';
+import { Text, Modal, Input, InputGroup, InputRightAddon } from 'native-base';
 import { KeyboardTypeOptions } from 'react-native';
-import InTreeDialog from '@/components/InTreeDialog';
 
 interface InputModalProps {
   title?: string;
@@ -27,8 +26,8 @@ const InputModal = ({
   };
 
   return (
-    <InTreeDialog visible={isOpen} onRequestClose={handleClose} fullWidth>
-      <Box w="full" p={3}>
+    <Modal useRNModal isOpen={isOpen} onClose={handleClose} size="full">
+      <Modal.Content w="full" p={3}>
         {title && (
           <Text fontSize="sm" color="gray.500" pb={2}>
             {title}
@@ -44,8 +43,8 @@ const InputModal = ({
           />
           {rightAddon && <InputRightAddon px={2} children={rightAddon} background="gray.100" />}
         </InputGroup>
-      </Box>
-    </InTreeDialog>
+      </Modal.Content>
+    </Modal>
   );
 };
 

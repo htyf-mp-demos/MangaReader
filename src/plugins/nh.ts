@@ -1,5 +1,4 @@
 import Base, { Plugin, Options } from './base';
-import { createRequestHeaders } from '@/utils/fetch';
 import { MangaStatus, ErrorMessage } from '@/utils';
 import { Platform } from 'react-native';
 import dayjs from 'dayjs';
@@ -43,26 +42,26 @@ class NHentai extends Base {
   prepareDiscoveryFetch: Base['prepareDiscoveryFetch'] = (page) => {
     return {
       url: `https://nhentai.net/?page=${page}`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareSearchFetch: Base['prepareSearchFetch'] = (keyword, page, { sort }) => {
     return {
       url: `https://nhentai.net/search/?q=${keyword}&page=${page}&sort=${sort}`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareMangaInfoFetch: Base['prepareMangaInfoFetch'] = (mangaId) => {
     return {
       url: `https://nhentai.net/g/${mangaId}/`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareChapterListFetch: Base['prepareChapterListFetch'] = () => {};
   prepareChapterFetch: Base['prepareChapterFetch'] = (mangaId, _chapterId) => {
     return {
       url: `https://nhentai.net/g/${mangaId}/1`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
 
@@ -74,7 +73,7 @@ class NHentai extends Base {
     (
       $(
         'div#content div.container.index-container:not(.index-popular) div.gallery a.cover'
-      ).toArray() as LegacyCheerioElement[]
+      ).toArray() as cheerio.TagElement[]
     ).forEach((a) => {
       const $$ = cheerio.load(a);
       const href = 'https://nhentai.net' + a.attribs.href;
@@ -102,14 +101,14 @@ class NHentai extends Base {
     this.checkCloudFlare($);
     const list: IncreaseManga[] = [];
     const isMangaInfo =
-      ($('script:not([src])').toArray() as LegacyCheerioElement[]).filter((item) =>
+      ($('script:not([src])').toArray() as cheerio.TagElement[]).filter((item) =>
         PATTERN_SCRIPT.test(item.children[0].data || '')
       )?.length > 0;
 
     if (isMangaInfo) {
       const cover = $('div#content div#cover img.lazyload').attr('data-src') || '';
       const scriptContent =
-        ($('script:not([src])').toArray() as LegacyCheerioElement[]).filter((item) =>
+        ($('script:not([src])').toArray() as cheerio.TagElement[]).filter((item) =>
           PATTERN_SCRIPT.test(item.children[0].data || '')
         )[0].children[0].data || '';
       const [, stringifyData] = scriptContent.match(PATTERN_SCRIPT) || [];
@@ -156,7 +155,7 @@ class NHentai extends Base {
       (
         $(
           'div#content div.container.index-container:not(.index-popular) div.gallery a.cover'
-        ).toArray() as LegacyCheerioElement[]
+        ).toArray() as cheerio.TagElement[]
       ).forEach((a) => {
         const $$ = cheerio.load(a);
         const href = 'https://nhentai.net' + a.attribs.href;
@@ -199,7 +198,7 @@ class NHentai extends Base {
     };
     const cover = $('div#content div#cover img.lazyload').attr('data-src') || '';
     const scriptContent =
-      ($('script:not([src])').toArray() as LegacyCheerioElement[]).filter((item) =>
+      ($('script:not([src])').toArray() as cheerio.TagElement[]).filter((item) =>
         PATTERN_SCRIPT.test(item.children[0].data || '')
       )[0].children[0].data || '';
     const [, stringifyData] = scriptContent.match(PATTERN_SCRIPT) || [];
@@ -250,7 +249,7 @@ class NHentai extends Base {
     this.checkCloudFlare($);
 
     const scriptContent =
-      ($('script:not([src])').toArray() as LegacyCheerioElement[]).filter((item) =>
+      ($('script:not([src])').toArray() as cheerio.TagElement[]).filter((item) =>
         PATTERN_SCRIPT.test(item.children[0].data || '')
       )[0].children[0].data || '';
     const [, stringifyData] = scriptContent.match(PATTERN_SCRIPT) || [];

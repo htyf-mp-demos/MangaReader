@@ -1,5 +1,4 @@
 import { clearAllCookie, ErrorMessage } from '@/utils';
-import type { CheerioAPI } from 'cheerio';
 
 interface InitialData {
   id: Plugin;
@@ -200,10 +199,10 @@ abstract class Base {
   /**
    * @description check response is hit by cloudflare protect
    * @public
-   * @param {CheerioAPI} $
+   * @param {cheerio.Root} $
    * @memberof Base
    */
-  public checkCloudFlare = ($: CheerioAPI, cfTitle?: string) => {
+  public checkCloudFlare = ($: cheerio.Root, cfTitle?: string) => {
     const title = $('title').first().text().trim();
 
     if (title === 'Just a moment...' || (typeof cfTitle === 'string' && title === cfTitle)) {
@@ -301,8 +300,7 @@ abstract class Base {
    * @memberof Base
    */
   abstract handleMangaInfo(
-    response: any,
-    mangaId?: string
+    response: any
   ): { error: Error; manga?: undefined } | { error?: undefined; manga: IncreaseManga };
 
   /**

@@ -4,7 +4,7 @@
 
 [![小程序码](./qrcode.png)]()
 
->更多小程序demo 请查看[https://github.com/htyf-mp-community/demo](https://github.com/htyf-mp-community/demo)
+>更多小程序demo 请查看[https://github.com/htyf-mp-demos/demo](https://github.com/htyf-mp-demos/demo)
 
 # MangaReader
 

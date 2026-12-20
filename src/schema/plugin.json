@@ -1,7 +1,25 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "definitions": {
-        "Plugin": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "Plugin": {
+            "enum": [
+                "MHG",
+                "MHGM",
+                "COPY",
+                "MHDB",
+                "DMZJ",
+                "JMC",
+                "MHM",
+                "KL",
+                "NH",
+                "PICA",
+                "MBZ",
+                "BZM",
+                "RM5",
+                "HAPPY"
+            ],
+            "type": "string"
+        },
         "Record<string,any>": {
             "type": "object"
         }
@@ -65,3 +83,4 @@
     ],
     "type": "object"
 }
+

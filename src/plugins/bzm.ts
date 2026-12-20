@@ -1,11 +1,10 @@
 import Base, { Plugin, Options } from './base';
-import { createRequestHeaders } from '@/utils/fetch';
 import { MangaStatus, ErrorMessage } from '@/utils';
 import { Platform } from 'react-native';
 import queryString from 'query-string';
 import * as cheerio from 'cheerio';
 import dayjs from 'dayjs';
-
+console.error(cheerio.load, 111)
 interface DiscoveryResponse {
   items: {
     author: string;
@@ -143,19 +142,19 @@ class BaoziManga extends Base {
     return {
       url: 'https://cn.baozimhcn.com/api/bzmhq/amp_comic_list',
       body,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareSearchFetch: Base['prepareSearchFetch'] = (keyword, _page) => {
     return {
       url: `https://cn.baozimhcn.com/search?q=${keyword}`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareMangaInfoFetch: Base['prepareMangaInfoFetch'] = (mangaId) => {
     return {
       url: `https://cn.baozimhcn.com/comic/${mangaId}`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareChapterListFetch: Base['prepareChapterListFetch'] = () => {};
@@ -165,7 +164,7 @@ class BaoziManga extends Base {
         typeof extra.hash === 'string'
           ? `https://cn.czmanga.com/comic/chapter/${mangaId}_${extra.hash}/${chapterId}_${page}.html`
           : `https://cn.czmanga.com/comic/chapter/${mangaId}/${chapterId}_${page}.html`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
 
@@ -193,7 +192,7 @@ class BaoziManga extends Base {
     this.checkCloudFlare($);
 
     const list: IncreaseManga[] = (
-      $('.classify-items > div').toArray() as LegacyCheerioElement[]
+      $('.classify-items > div').toArray() as cheerio.TagElement[]
     ).map((div) => {
       const $$ = cheerio.load(div);
 
@@ -201,7 +200,7 @@ class BaoziManga extends Base {
       const cover = $$('.comics-card__poster > amp-img').attr('src') || '';
       const author = $$('.comics-card__info .tags').text().trim();
       const title = $$('.comics-card__info .comics-card__title').text().trim();
-      const tags = ($$('.comics-card__poster .tabs .tab').toArray() as LegacyCheerioElement[]).map(
+      const tags = ($$('.comics-card__poster .tabs .tab').toArray() as cheerio.TagElement[]).map(
         (span) => (span.children[0].data || '').trim()
       );
       const [, mangaId] = href.match(PATTERN_MANGA_ID) || [];
@@ -255,7 +254,7 @@ class BaoziManga extends Base {
     const tags = (
       $(
         '.comics-detail .l-content .comics-detail__info .tag-list .tag'
-      ).toArray() as LegacyCheerioElement[]
+      ).toArray() as cheerio.TagElement[]
     )
       .map((span) => (span.children[0].data || '').trim())
       .filter((item) => item !== '');
@@ -282,7 +281,7 @@ class BaoziManga extends Base {
         ...$('#chapter-items > div').toArray(),
         ...$('#chapters_other_list > div').toArray(),
         ...$('.l-content .pure-g > div.comics-chapters').toArray(),
-      ] as LegacyCheerioElement[]
+      ] as cheerio.TagElement[]
     )
       .map((div) => {
         const $$ = cheerio.load(div);
@@ -330,14 +329,14 @@ class BaoziManga extends Base {
     const $ = cheerio.load(text || '');
     this.checkCloudFlare($);
 
-    const next = ($('div.next_chapter a').toArray() as LegacyCheerioElement[]).find((a) =>
+    const next = ($('div.next_chapter a').toArray() as cheerio.TagElement[]).find((a) =>
       (a.children[0].data || '').includes('下一页')
     );
     const href = next ? next.attribs.href : '';
     const [, hash, _sectionSlot, _chapterSlot, pageSlot] = href.match(PATTERN_SLOT_HTML) || [];
     const title = $('.comic-chapter .header .l-content .title').first().text();
     const images = (
-      $('.comic-contain > div:not(#div_top_ads):not(.mobadsq)').toArray() as LegacyCheerioElement[]
+      $('.comic-contain > div:not(#div_top_ads):not(.mobadsq)').toArray() as cheerio.TagElement[]
     ).map((div) => {
       const $$ = cheerio.load(div);
       return {

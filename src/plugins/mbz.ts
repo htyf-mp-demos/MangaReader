@@ -1,5 +1,4 @@
 import Base, { Plugin, Options } from './base';
-import { createRequestHeaders } from '@/utils/fetch';
 import { MangaStatus, ErrorMessage } from '@/utils';
 import dayjs from 'dayjs';
 import * as cheerio from 'cheerio';
@@ -82,19 +81,19 @@ class MangaBZ extends Base {
 
     return {
       url: `https://mangabz.com/manga-list-${type}-${status}-${sort}-p${page}/`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareSearchFetch: Base['prepareSearchFetch'] = (keyword, page) => {
     return {
       url: `https://mangabz.com/search?title=${keyword}&page=${page}`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareMangaInfoFetch: Base['prepareMangaInfoFetch'] = (mangaId) => {
     return {
       url: `https://mangabz.com/${mangaId}/`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
   prepareChapterListFetch: Base['prepareChapterListFetch'] = () => {};
@@ -104,12 +103,12 @@ class MangaBZ extends Base {
       const mid = mangaId.replace('bz', '');
       return {
         url: `https://mangabz.com/${chapterId}/chapterimage.ashx?cid=${cid}&page=${page}&key=&_cid=${cid}&_mid=${mid}&_dt=${extra.date}&_sign=${extra.sign}`,
-        headers: createRequestHeaders(this.defaultHeaders),
+        headers: new Headers(this.defaultHeaders),
       };
     }
     return {
       url: `https://mangabz.com/${chapterId}/`,
-      headers: createRequestHeaders(this.defaultHeaders),
+      headers: new Headers(this.defaultHeaders),
     };
   };
 
@@ -199,7 +198,7 @@ class MangaBZ extends Base {
     const $ = cheerio.load(text || '');
 
     const scriptContent =
-      ($('script:not([src])').toArray() as LegacyCheerioElement[]).filter((script) =>
+      ($('script:not([src])').toArray() as cheerio.TagElement[]).filter((script) =>
         PATTERN_SCRIPT_MANGA_ID.test(script.children[0].data || '')
       )[0].children[0].data || '';
     const [, id] = scriptContent.match(PATTERN_SCRIPT_MANGA_ID) || [];
@@ -207,11 +206,11 @@ class MangaBZ extends Base {
     const cover = $('.detail-info img.detail-info-cover').first().attr('src');
     const title = $('.detail-info p.detail-info-title').first().text().trim();
     const author = (
-      $('.detail-info-tip > span').eq(0).children().toArray() as LegacyCheerioElement[]
+      $('.detail-info-tip > span').eq(0).children().toArray() as cheerio.TagElement[]
     ).map((a) => a.children[0].data || '');
     const statusLabel = $('.detail-info-tip > span').eq(1).text();
     const tag = (
-      $('.detail-info-tip > span').eq(2).children().toArray() as LegacyCheerioElement[]
+      $('.detail-info-tip > span').eq(2).children().toArray() as cheerio.TagElement[]
     ).map((a) => a.children[0].data || '');
     const latest = $('.detail-list-form-title span.s a').first().text() || '';
     const dateLabel = $('.detail-list-form-title').first().text() || '';
@@ -222,7 +221,7 @@ class MangaBZ extends Base {
     const [, YYYYMMDD] = dateLabel.match(PATTERN_YYYYMMDD) || [];
 
     const chapters = (
-      $('#chapterlistload a.detail-list-form-item').toArray() as LegacyCheerioElement[]
+      $('#chapterlistload a.detail-list-form-item').toArray() as cheerio.TagElement[]
     ).map((a) => {
       const chapterHref = a.attribs.href;
       const chapterTitle = (a.children[0].data || '').trim();
@@ -289,7 +288,7 @@ class MangaBZ extends Base {
     if (!PATTERN_EVAL.test(text || '')) {
       const $ = cheerio.load(text || '');
       const scriptContent =
-        ($('script:not([src])').toArray() as LegacyCheerioElement[]).filter(
+        ($('script:not([src])').toArray() as cheerio.TagElement[]).filter(
           (script) =>
             PATTERN_CHAPTER_TITLE.test(script.children[0].data || '') &&
             PATTERN_CHAPTER_DATE.test(script.children[0].data || '') &&

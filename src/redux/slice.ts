@@ -35,8 +35,7 @@ import {
   Animated,
 } from '@/utils';
 import { createSlice, combineReducers, PayloadAction } from '@reduxjs/toolkit';
-import { Plugin, defaultPlugin, defaultPluginList, getLoadedPluginList } from '@/plugins';
-import { reconcilePluginList } from '@/utils/plugin-list';
+import { Plugin, defaultPlugin, defaultPluginList } from '@/plugins';
 import { Dirs } from 'react-native-file-access';
 
 // ==================== 初始状态定义 ====================
@@ -446,13 +445,13 @@ const pluginSlice = createSlice({
      * 同步插件数据（从备份恢复时使用）
      */
     syncPlugin(_state, action: PayloadAction<RootState['plugin']>) {
-      return { ...action.payload, list: reconcilePluginList(action.payload.list, getLoadedPluginList()) };
+      return action.payload;
     },
   },
   extraReducers: (builder) => {
     // 清空缓存时重置插件
     builder.addCase(datasyncAction.clearCache, () => {
-      return { ...initialState.plugin, list: getLoadedPluginList() };
+      return initialState.plugin;
     });
   },
 });
@@ -945,10 +944,6 @@ const missionSlice = createSlice({
         return;
       }
 
-      if (!task) {
-        return;
-      }
-
       state.list.push(task);
       // 将任务的所有作业加入作业队列
       state.job.list.push(
@@ -1310,7 +1305,7 @@ export const action = {
  * 合并所有 reducers
  * 使用 combineReducers 将各个 slice 的 reducer 合并成根 reducer
  */
-export const reducer = combineReducers({
+export const reducer = combineReducers<RootState>({
   app: appReducer,
   datasync: datasyncReducer,
   release: releaseReducer,
